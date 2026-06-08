@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minecraft-config
+  namespace: minecraft
+data:
+  EULA: "TRUE"
+  MEMORY: "1G"
+  MOTD: "Sean Harrington Ops4 Kubernetes Minecraft Server"
+  TYPE: "VANILLA"

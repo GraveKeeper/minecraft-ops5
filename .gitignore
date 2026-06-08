@@ -1,0 +1,7 @@
+*.pem
+*.tfstate
+*.tfstate.backup
+.terraform/
+.aws/
+awscliv2.zip
+aws/

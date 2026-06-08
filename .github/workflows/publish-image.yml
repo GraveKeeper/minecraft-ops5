@@ -1,0 +1,41 @@
+name: Publish Minecraft Image to ECR
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Pull Minecraft image
+        run: docker pull itzg/minecraft-server:latest
+
+      - name: Smoke test image
+        run: |
+          docker run -d --name mc-test -e EULA=TRUE -e MEMORY=1G itzg/minecraft-server:latest
+          sleep 30
+          docker logs mc-test
+          docker stop mc-test
+
+      - name: Tag and push image to ECR
+        run: |
+          IMAGE_URI="841342980549.dkr.ecr.us-east-1.amazonaws.com/minecraft-server:${GITHUB_REF_NAME}"
+          docker tag itzg/minecraft-server:latest "$IMAGE_URI"
+          docker push "$IMAGE_URI"

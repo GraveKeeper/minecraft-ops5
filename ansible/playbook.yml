@@ -1,0 +1,76 @@
+---
+- name: Configure Minecraft server
+  hosts: minecraft
+  become: true
+
+  tasks:
+    - name: Install prerequisite packages
+      yum:
+        name:
+          - docker
+          - awscli
+          - unzip
+        state: present
+        update_cache: true
+
+    - name: Enable and start Docker
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Create Minecraft data directory
+      file:
+        path: "{{ minecraft_data_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install Minecraft backup script
+      copy:
+        dest: /usr/local/bin/backup-minecraft-world.sh
+        mode: "0755"
+        content: |
+          #!/bin/bash
+          set -e
+          aws s3 sync /opt/minecraft/data/ s3://{{ s3_bucket }}/world/ --region {{ aws_region }}
+
+    - name: Restore world data from S3 if backup exists
+      command: >
+        aws s3 sync s3://{{ s3_bucket }}/world/ {{ minecraft_data_dir }}/
+        --region {{ aws_region }}
+      changed_when: false
+      failed_when: false
+
+    - name: Authenticate Docker to ECR
+      shell: >
+        aws ecr get-login-password --region {{ aws_region }}
+        | docker login --username AWS --password-stdin {{ ecr_image.split('/')[0] }}
+      changed_when: false
+
+    - name: Pull pinned Minecraft image
+      command: docker pull {{ ecr_image }}
+      register: pull_result
+      changed_when: "'Downloaded newer image' in pull_result.stdout or 'Pull complete' in pull_result.stdout"
+
+    - name: Stop existing Minecraft container
+      docker_container:
+        name: "{{ container_name }}"
+        state: absent
+      ignore_errors: true
+
+    - name: Start Minecraft container
+      docker_container:
+        name: "{{ container_name }}"
+        image: "{{ ecr_image }}"
+        state: started
+        restart_policy: unless-stopped
+        ports:
+          - "25565:25565"
+        volumes:
+          - "{{ minecraft_data_dir }}:/data"
+        env:
+          EULA: "TRUE"
+          MOTD: "{{ minecraft_motd }}"
+          MEMORY: "1G"

@@ -1,0 +1,6 @@
+aws_region: us-east-1
+ecr_image: "841342980549.dkr.ecr.us-east-1.amazonaws.com/minecraft-server:v2"
+s3_bucket: "minecraft-world-backups-harrinse-ops3"
+minecraft_data_dir: "/opt/minecraft/data"
+container_name: "minecraft"
+minecraft_motd: "Sean Harrington Ops3 Minecraft Server"

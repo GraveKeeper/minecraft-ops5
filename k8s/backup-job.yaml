@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: minecraft-backup
+  namespace: minecraft
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: backup
+          image: amazon/aws-cli:2.15.40
+          command:
+            - /bin/sh
+            - -c
+            - |
+              aws s3 sync /data/ s3://minecraft-world-backups-harrinse-ops3/world-k8s/ --region us-east-1
+          volumeMounts:
+            - name: minecraft-data
+              mountPath: /data
+      volumes:
+        - name: minecraft-data
+          persistentVolumeClaim:
+            claimName: minecraft-data
