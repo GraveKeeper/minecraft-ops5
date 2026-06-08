@@ -62,7 +62,7 @@ resource "aws_instance" "minecraft" {
   }
 
   tags = {
-    Name = "minecraft-ops4-k3s"
+    Name = "minecraft-ops5-k3s"
   }
 
   user_data_replace_on_change = true

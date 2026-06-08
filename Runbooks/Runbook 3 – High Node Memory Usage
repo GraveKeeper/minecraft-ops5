@@ -1,0 +1,42 @@
+Runbook 3 – High Node Memory Usage
+Alert
+
+High Node Memory Usage
+
+Symptom
+
+The Kubernetes node is approaching memory exhaustion. New pods may fail to schedule and Minecraft performance may degrade.
+
+Detection
+
+Alert fires when memory utilization exceeds 85% for more than 5 minutes.
+
+Investigation
+Check node resource usage:
+sudo k3s kubectl top nodes
+Check pod resource usage:
+sudo k3s kubectl top pods -A
+Review Grafana memory dashboard panels.
+Identify the highest memory-consuming workload.
+Recovery
+
+Restart unnecessary workloads:
+
+sudo k3s kubectl get pods -A
+
+Scale down non-essential services if required.
+
+If sustained usage remains high, increase EC2 instance size:
+
+t3.small → t3.medium
+t3.medium → t3.large
+
+Apply updated Terraform configuration and redeploy.
+
+Validation
+
+Verify memory usage falls below 85%.
+
+sudo k3s kubectl top nodes
+
+Confirm Grafana memory panels return to normal operating levels.

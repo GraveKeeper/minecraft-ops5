@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minecraft-exporter
+  namespace: minecraft
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: minecraft-exporter
+  template:
+    metadata:
+      labels:
+        app: minecraft-exporter
+    spec:
+      containers:
+        - name: exporter
+          image: itzg/mc-monitor:latest
+          args:
+            - export-for-prometheus
+            - --servers
+            - minecraft:25565
+          ports:
+            - containerPort: 8080
+              name: metrics
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minecraft-exporter
+  namespace: minecraft
+  labels:
+    app: minecraft-exporter
+spec:
+  selector:
+    app: minecraft-exporter
+  ports:
+    - name: metrics
+      port: 8080
+      targetPort: 8080

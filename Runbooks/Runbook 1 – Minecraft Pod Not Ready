@@ -1,0 +1,48 @@
+Alert
+
+Minecraft Pod Not Ready
+
+Symptom
+
+Players are unable to connect to the Minecraft server. Grafana dashboard shows the Minecraft pod is not Ready.
+
+Detection
+
+Alert fires when:
+
+kube_pod_status_ready{namespace="minecraft", condition="true"} == 0
+
+for more than 2 minutes.
+
+Investigation
+Verify pod status:
+sudo k3s kubectl get pods -n minecraft
+Describe the pod:
+sudo k3s kubectl describe pod -n minecraft <pod-name>
+Check recent events:
+sudo k3s kubectl get events -n minecraft --sort-by=.metadata.creationTimestamp
+Review container logs:
+sudo k3s kubectl logs -n minecraft <pod-name>
+Recovery
+
+If the issue is a failed deployment:
+
+sudo k3s kubectl rollout undo deployment/minecraft -n minecraft
+
+If the pod is stuck:
+
+sudo k3s kubectl delete pod -n minecraft <pod-name>
+
+The Deployment controller should recreate the pod automatically.
+
+Validation
+
+Verify recovery:
+
+sudo k3s kubectl get pods -n minecraft
+
+Expected:
+
+1/1 Pod Running
+
+Confirm players can reconnect and Grafana shows the pod as Ready.

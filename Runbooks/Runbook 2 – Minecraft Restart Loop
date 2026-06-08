@@ -1,0 +1,47 @@
+Alert
+
+Minecraft Restart Loop
+
+Symptom
+
+Minecraft pod repeatedly restarts. Players may experience disconnects or intermittent availability.
+
+Detection
+
+Alert fires when:
+
+increase(kube_pod_container_status_restarts_total{namespace="minecraft"}[10m]) > 2
+Investigation
+Check restart count:
+sudo k3s kubectl get pods -n minecraft
+Review current logs:
+sudo k3s kubectl logs -n minecraft <pod-name>
+Review previous container logs:
+sudo k3s kubectl logs --previous -n minecraft <pod-name>
+Describe the pod:
+sudo k3s kubectl describe pod -n minecraft <pod-name>
+
+Look for:
+
+OOMKilled
+CrashLoopBackOff
+Failed mounts
+Configuration errors
+Recovery
+
+If resource related:
+
+sudo k3s kubectl edit deployment minecraft -n minecraft
+
+Increase memory limits and save.
+
+If caused by a bad deployment:
+
+sudo k3s kubectl rollout undo deployment/minecraft -n minecraft
+Validation
+
+Verify restart count stops increasing:
+
+sudo k3s kubectl get pods -n minecraft
+
+Check Grafana restart panel to confirm stability.
