@@ -1,7 +1,17 @@
-*.pem
-*.tfstate
-*.tfstate.backup
-.terraform/
 .aws/
 awscliv2.zip
 aws/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# Windows metadata
+*Zone.Identifier*
+
+# SSH artifacts
+ec2-user@*
+
+*.pem
